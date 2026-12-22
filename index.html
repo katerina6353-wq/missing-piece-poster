@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Веб-редактор постеров из фотографий и цитат с пазлами и круглыми вырезами.">
+<title>Недостающий фрагмент</title>
+<link rel="stylesheet" href="style.css?v=10">
+<script src="editor.js?v=10" defer></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span> ФРАГМЕНТ</div><button class="download" id="save" disabled>Скачать PNG <span aria-hidden="true">↓</span></button></header>
+<main>
+<section class="studio" aria-labelledby="preview-title">
+<div class="bar"><h2 id="preview-title">Предпросмотр</h2><span id="dimensions">1500 × 1200</span></div>
+<div class="stage" id="stage"><canvas id="poster" width="1500" height="1200" aria-label="Постер-пазл. Перетаскивайте фото, вырез, цельный фрагмент или текстовые блоки. Стрелки двигают выбранный элемент." tabindex="0"></canvas><button id="resize-photo" class="resize-photo" type="button" aria-label="Изменить размер фото. Перетащите ручку или нажмите клавишу со стрелкой." title="Потяните, чтобы изменить размер фото" hidden></button></div>
+<div class="bar foot"><span id="canvas-hint">Перетаскивайте элементы, тяните за угол фото для изменения размера</span><button id="recenter" class="quiet">Сбросить позиции</button></div>
+</section>
+<aside aria-labelledby="editor-title">
+<h1 id="editor-title">Недостающий <br>фрагмент<span>.</span></h1>
+<fieldset class="mode-picker">
+<legend>Форма вырезов</legend>
+<label><input name="shape" type="radio" value="puzzle" checked><span>Пазл</span></label>
+<label><input name="shape" type="radio" value="circles"><span>Круги</span></label>
+</fieldset>
+<div class="field image-field">
+<label class="file-button" for="photo"><span aria-hidden="true">＋</span> Загрузить фото</label>
+<input type="file" id="photo" accept="image/*" class="sr-only">
+<span id="file-name">Демонстрационное фото</span>
+</div>
+<div class="field">
+<label for="format">Формат холста</label>
+<select id="format">
+<option value="original">Как у фотографии</option>
+<option value="landscape">Горизонтальный · 3:2</option>
+<option value="square">Квадрат · 1:1</option>
+<option value="portrait">Вертикальный · 4:5</option>
+<option value="story">Сторис · 9:16</option>
+<option value="custom">Свой размер</option>
+</select>
+<div id="custom-size" class="custom-size" hidden>
+<label>Ширина, px<input type="number" id="width" min="320" max="4096" step="1" value="1600"></label>
+<label>Высота, px<input type="number" id="height" min="320" max="4096" step="1" value="2000"></label>
+</div>
+</div>
+<div class="field"><label for="photo-scale">Масштаб фото <output id="scale-value">100%</output></label><input type="range" id="photo-scale" min="35" max="100" value="100"></div>
+<div class="color-field field"><label for="background">Цвет фона и выреза</label><input type="color" id="background" value="#fffaf0"></div>
+<div id="puzzle-tools"><div class="field"><label for="quote">Текст на постере</label>
+<textarea id="quote" rows="3" maxlength="220" placeholder="Ваша цитата или название">Море помнит то, что мы забыли.</textarea></div>
+<div class="field"><label for="typography">Стиль текста</label><select id="typography"><option value="quote">Цитата · курсив</option><option value="title">Название · полужирный</option></select></div>
+<div class="text-appearance" id="quote-appearance"></div>
+<div class="field"><label for="size">Размер деталей <output id="size-label">Средние</output></label><input type="range" id="size" min="0" max="4" value="2" aria-valuetext="Средние"></div>
+<div class="field">
+<label for="removed-count">Количество снятых деталей <output id="removed-value"></output></label>
+<input type="range" id="removed-count" min="4" max="44" value="7" aria-describedby="removed-hint">
+<small id="removed-hint"></small>
+</div>
+<label class="toggle"><input type="checkbox" id="pieces" aria-controls="pieces-settings"> Показать снятые детали</label>
+<div id="pieces-settings" class="pieces-settings" hidden>
+<div class="field">
+<label for="shown-count">Сколько показать <output id="shown-value"></output></label>
+<input type="range" id="shown-count" min="1" max="7" value="3">
+</div>
+<div class="field">
+<label for="arrangement">Раскладка</label>
+<select id="arrangement">
+<option value="scatter">Вразброс</option>
+<option value="cluster">Цельным фрагментом</option>
+</select>
+</div>
+<button id="shuffle" class="quiet" type="button">Перемешать детали</button>
+<small id="piece-hint">Перетащите деталь. Shift + клик добавляет её к выделению. Delete возвращает детали на фото.</small>
+</div>
+</div>
+<section id="circle-tools" hidden aria-label="Круглые вырезы">
+<div class="field"><label for="circle-size">Диаметр круга <output id="circle-value">8%</output></label>
+<input id="circle-size" type="range" min="2" max="40" value="8" data-unit="%"></div>
+</section>
+<section class="text-section" aria-labelledby="text-title">
+<h2 id="text-title">Текст на полях</h2>
+<div id="text-blocks"></div>
+<button id="add-text" class="file-button" type="button">＋ Добавить текст</button>
+<template id="text-template">
+<div class="text-block field">
+<label>Текст блока<textarea rows="2" maxlength="160"></textarea></label>
+<div class="text-appearance"></div>
+<div class="text-actions">
+<label>Размер <input type="range" min="12" max="70" value="32"></label>
+<button class="quiet remove-text" type="button">Удалить</button>
+</div>
+</div>
+</template>
+</section>
+<template id="appearance-template">
+<label>Шрифт<select>
+<option value="georgia">Georgia</option>
+<option value="arial">Arial</option>
+<option value="times">Times New Roman</option>
+<option value="verdana">Verdana</option>
+<option value="courier">Courier New</option>
+</select></label>
+<div class="ink-control">
+<label>Цвет текста <input type="color" value="#171916"></label>
+<button class="quiet auto-ink" type="button" hidden>Авто</button>
+</div>
+</template>
+<p id="status" role="status"></p>
+</aside>
+</main>
+</body>
+</html>
